@@ -15,7 +15,7 @@
 
 TorrentFileParser::TorrentFileParser(const std::string& path)
 {
-    SPDLOG_INFO("Parsing Torrent File %s...",path.c_str());
+    SPDLOG_INFO("Parsing Torrent File {}...",path.c_str());
     std::ifstream fileStream(path, std::ifstream::binary);
     if (!fileStream.is_open()) throw std::runtime_error("Cannot open torrent file '" + path + "'");
     root = std::dynamic_pointer_cast<bencoding::BDictionary> (bencoding::decode(fileStream));

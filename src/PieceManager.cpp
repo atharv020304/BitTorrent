@@ -136,7 +136,7 @@ void PieceManager::removePeer(const std::string& peerId)
         std::stringstream info;
         info << "Number of connections: " <<
              std::to_string(peers.size()) << "/" + std::to_string(maxConnections);
-        SPDLOG_INFO("%s", info.str().c_str());
+        SPDLOG_INFO("{}", info.str().c_str());
     }
     lock.unlock();
 }
@@ -196,7 +196,7 @@ Block* PieceManager::expiredRequest(std::string peerId)
             if(diff >= MAX_PENDING_TIME)
             {
                 pending->timestamp = currentTime;
-                SPDLOG_INFO("Block %d from piece %d has expired", pending->block->offset, pending->block->piece);
+                SPDLOG_INFO("Block {} from piece {} has expired", pending->block->offset, pending->block->piece);
                 return pending->block;
             }
         }

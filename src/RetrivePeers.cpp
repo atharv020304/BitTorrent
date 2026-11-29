@@ -114,6 +114,6 @@ std::vector<Peer> PeerRetriever::decodeResp(std::string response) {
         );
     }
     SPDLOG_INFO("Decoding tracker response successfull");
-    SPDLOG_INFO("Number of peers discovered: %zu", peers.size());
+    SPDLOG_INFO("Number of peers discovered: {}", peers.size());
     return peers;
 }

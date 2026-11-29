@@ -127,9 +127,9 @@ void PeerConnection::start()
 void PeerConnection::performHandshake()
 {
     sock = createConnection(peer.ip, peer.port);
-    SPDLOG_INFO("Established TCP connection with peer at socket %d: successfully", sock);
+    SPDLOG_INFO("Established TCP connection with peer at socket {}: successfully", sock);
 
-    SPDLOG_INFO("Sending Handshake msg to %s ...", peer.ip.c_str());
+    SPDLOG_INFO("Sending Handshake msg to {} ...", peer.ip.c_str());
     std::string hsMsg = createHandshakeMessage();
     sendData(sock, hsMsg);
     SPDLOG_INFO("Sending handshake msg success");
@@ -149,7 +149,7 @@ void PeerConnection::performHandshake()
 
 void PeerConnection::sendInterested()
 {
-    SPDLOG_INFO("Sending Interested message to peer [%s]...", peer.ip.c_str());
+    SPDLOG_INFO("Sending Interested message to peer [{}]...", peer.ip.c_str());
     std::string interestedMessage = TorrentMessage(interested).toString();
     sendData(sock, interestedMessage);
     SPDLOG_INFO("Send Interested message: SUCCESS");
@@ -186,7 +186,7 @@ bool PeerConnection::establishNewConnection()
     }
     catch (const std::runtime_error &e)
     {
-        SPDLOG_INFO("An error occured while connecting with peer [%s]", peer.ip.c_str());
+        SPDLOG_INFO("An error occured while connecting with peer [{}]", peer.ip.c_str());
         closeSock();
         return false;
     }
@@ -217,7 +217,7 @@ TorrentMessage PeerConnection::receiveMessage(int bufferSize)
         return TorrentMessage(keepAlive);
     auto messageId = (uint8_t)reply[0];
     std::string payload = reply.substr(1);
-    SPDLOG_INFO("Received message with ID %d from peer [%s]", messageId, peer.ip.c_str());
+    SPDLOG_INFO("Received message with ID %d from peer [{}]", messageId, peer.ip.c_str());
     return TorrentMessage(messageId, payload);
 }
 
