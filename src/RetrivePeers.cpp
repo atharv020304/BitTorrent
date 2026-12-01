@@ -53,6 +53,19 @@ std::vector<Peer> PeerRetriever::decodeResp(std::string response) {
 
     std::shared_ptr<bencoding::BDictionary> responseDict = 
         std::dynamic_pointer_cast<bencoding::BDictionary>(dResp);
+    if(!responseDict)
+        throw std::runtime_error("Tracker response is not a bencoded binary");
+    
+    std::shared_ptr<bencoding::BItem> failure = responseDict->getValue("failure reason");
+    if(failure)
+    {
+        auto reason = std::dynamic_pointer_cast<bencoding::BString>(failure);
+        throw std::runtime_error("Tracker returned a failure");
+    }
+
+    auto intervalItem = std::dynamic_pointer_cast<bencoding::BInteger>(responseDict->getValue("interval"));
+    if (intervalItem)
+        trackerInterval = static_cast<int> (intervalItem->value());
     
     std::shared_ptr<bencoding::BItem> peersValue = responseDict->getValue("peers");
     if(!peersValue)
@@ -82,6 +95,9 @@ std::vector<Peer> PeerRetriever::decodeResp(std::string response) {
             peerIp << std::to_string((uint8_t) peerString[offset + 3]);
             int peerPort = bytesToInt(peerString.substr(offset+4, 2));
 
+            if(peerPort == 0)
+                continue;
+
             peers.push_back(Peer { peerIp.str() , peerPort});
         }
     }
@@ -92,19 +108,30 @@ std::vector<Peer> PeerRetriever::decodeResp(std::string response) {
         for(auto &item : *peerList)
         {
             std::shared_ptr<bencoding::BDictionary> peerDict = std::dynamic_pointer_cast<bencoding::BDictionary>(item);
+            if(!peerDict)
+                continue;
 
             std::shared_ptr<bencoding::BItem> tempPeerIp = peerDict->getValue("ip");
 
             if(!tempPeerIp){
                 throw std::runtime_error("Received malformed 'peers' from tracker. [Item does not contain key 'ip']");
             }
-            std::string peerIp = std::dynamic_pointer_cast<bencoding::BString>(tempPeerIp)->value();
+            // std::string peerIp = std::dynamic_pointer_cast<bencoding::BString>(tempPeerIp)->value();
             std::shared_ptr<bencoding::BItem> tempPeerPort = peerDict->getValue("port");
             if (!tempPeerPort)
                 throw std::runtime_error("Received malformed 'peers' from tracker. [Item does not contain key 'port']");
             
-            int peerPort = (int) std::dynamic_pointer_cast<bencoding::BInteger>(tempPeerPort)->value();
-            peers.push_back(Peer { peerIp, peerPort });
+            //int peerPort = (int) std::dynamic_pointer_cast<bencoding::BInteger>(tempPeerPort)->value();
+
+            auto peerIpStr = std::dynamic_pointer_cast<bencoding::BString>(tempPeerIp);
+            auto peerPortInt = std::dynamic_pointer_cast<bencoding::BInteger>(tempPeerPort);
+            if(!peerIpStr || !peerPortInt)
+                throw std::runtime_error("Received Malformed peers");
+            
+            const int peerPort = static_cast<int>(peerPortInt->value());
+            if( peerPort <= 0 || peerPort > 65535)
+                continue;
+            peers.push_back(Peer { peerIpStr->value(), peerPort });
         }
     }
     else
